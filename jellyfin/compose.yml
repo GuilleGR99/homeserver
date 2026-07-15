@@ -1,0 +1,28 @@
+name: jellyfin
+
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+
+    restart: unless-stopped
+
+    network_mode: bridge
+
+    ports:
+      - "8096:8096"
+
+    volumes:
+      - /srv/jellyfin/config:/config
+      - /srv/jellyfin/cache:/cache
+      - /srv/jellyfin/transcodes:/transcodes
+
+      - /data/media/movies:/media/movies:ro
+      - /data/media/shows:/media/shows:ro
+      - /data/media/music:/media/music:ro
+      - /data/media/photos:/media/photos:ro
+
+    environment:
+      - TZ=Europe/Madrid
+      - PUID=1000
+      - PGID=1000
