@@ -1,59 +1,56 @@
 services:
-  gluetun:
-    image: qmcgaw/gluetun:latest
-    container_name: gluetun
+    gluetun:
+        image: qmcgaw/gluetun:latest
+        container_name: gluetun
 
-    cap_add:
-      - NET_ADMIN
+        cap_add:
+            - NET_ADMIN
 
-    devices:
-      - /dev/net/tun:/dev/net/tun
+        devices:
+            - /dev/net/tun:/dev/net/tun
 
-    ports:
-      - "8081:8081"
-      - "6881:6881"
-      - "6881:6881/udp"
+        ports:
+            - "8081:8081"
 
-    volumes:
-      - /srv/torrent/gluetun/wireguard/wg0.conf:/gluetun/wireguard/wg0.conf:ro
-      - /srv/torrent/gluetun/data:/gluetun
+        volumes:
+            - /srv/torrent/gluetun/wireguard/wg0.conf:/gluetun/wireguard/wg0.conf:ro
+            - /srv/torrent/gluetun/data:/gluetun
 
-    environment:
-      - VPN_SERVICE_PROVIDER=custom
-      - VPN_TYPE=wireguard
-      - TZ=Europe/Madrid
+        environment:
+            - VPN_SERVICE_PROVIDER=custom
+            - VPN_TYPE=wireguard
+            - TZ=Europe/Madrid
 
-      - VPN_PORT_FORWARDING=on
-      - VPN_PORT_FORWARDING_PROVIDER=protonvpn
+            - VPN_PORT_FORWARDING=on
+            - VPN_PORT_FORWARDING_PROVIDER=protonvpn
 
-    healthcheck:
-      test: ["CMD", "/gluetun-entrypoint", "healthcheck"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+        healthcheck:
+            test: ["CMD", "/gluetun-entrypoint", "healthcheck"]
+            interval: 30s
+            timeout: 10s
+            retries: 3
 
-    restart: unless-stopped
+        restart: unless-stopped
 
+    qbittorrent:
+        image: lscr.io/linuxserver/qbittorrent:latest
+        container_name: qbittorrent
 
-  qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:latest
-    container_name: qbittorrent
+        network_mode: "service:gluetun"
 
-    network_mode: "service:gluetun"
+        depends_on:
+            gluetun:
+                condition: service_healthy
+                restart: true
 
-    depends_on:
-      gluetun:
-        condition: service_healthy
-        restart: true
+        restart: unless-stopped
 
-    restart: unless-stopped
+        environment:
+            - PUID=911
+            - PGID=911
+            - TZ=Europe/Madrid
+            - WEBUI_PORT=8081
 
-    environment:
-      - PUID=911
-      - PGID=911
-      - TZ=Europe/Madrid
-      - WEBUI_PORT=8081
-
-    volumes:
-      - /srv/torrent/qbittorrent/config:/config
-      - /data/downloads:/downloads
+        volumes:
+            - /srv/torrent/qbittorrent/config:/config
+            - /data/downloads:/downloads
