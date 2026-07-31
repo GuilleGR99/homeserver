@@ -15,7 +15,7 @@ services:
         volumes:
             - /srv/torrent/gluetun/wireguard/wg0.conf:/gluetun/wireguard/wg0.conf:ro
             - /srv/torrent/gluetun/data:/gluetun
-            - /srv/torrent/gluetun/scripts:/scripts:ro
+            - /opt/homeserver/torrent/scripts:/scripts:ro
 
         environment:
             - VPN_SERVICE_PROVIDER=custom
