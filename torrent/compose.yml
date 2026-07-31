@@ -15,6 +15,7 @@ services:
         volumes:
             - /srv/torrent/gluetun/wireguard/wg0.conf:/gluetun/wireguard/wg0.conf:ro
             - /srv/torrent/gluetun/data:/gluetun
+            - /srv/torrent/gluetun/scripts:/scripts:ro
 
         environment:
             - VPN_SERVICE_PROVIDER=custom
@@ -23,6 +24,10 @@ services:
 
             - VPN_PORT_FORWARDING=on
             - VPN_PORT_FORWARDING_PROVIDER=protonvpn
+            - VPN_PORT_FORWARDING_UP_COMMAND=/scripts/update-qbittorrent-port.sh {{PORTS}}
+
+            - QBITTORRENT_USERNAME=${QBITTORRENT_USERNAME}
+            - QBITTORRENT_PASSWORD=${QBITTORRENT_PASSWORD}
 
         healthcheck:
             test: ["CMD", "/gluetun-entrypoint", "healthcheck"]
